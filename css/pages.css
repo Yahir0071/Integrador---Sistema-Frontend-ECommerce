@@ -2122,3 +2122,108 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Portal de Gestión de Personal (/personal) --- */
+.staff-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.staff-topbar-actions,
+.staff-tool-group,
+.staff-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.staff-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.staff-filter-select,
+.staff-code-input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.staff-order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.staff-card-head,
+.staff-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.staff-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.staff-items {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.staff-reject-btn {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.staff-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.staff-modal-box {
+  max-width: 560px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.staff-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.staff-receipt-img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
