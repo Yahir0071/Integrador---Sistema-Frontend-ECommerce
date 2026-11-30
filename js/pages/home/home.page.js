@@ -49,13 +49,17 @@ function getTopBrands() {
 /**
  * Renderiza la página de Inicio (`/`).
  * Módulo de portada renovado con identidad de Comercial Nova:
- * Hero principal, beneficios BOPIS con SVG, categorías, marcas aliadas y pasos de recojo.
+ * Portada con fotos, categorías, marcas aliadas y pasos de recojo.
  * @param {HTMLElement} container
  */
 export function mountHomePage(container) {
   clearElement(container);
 
-  // 1. Hero Section
+  const heroProducts = [
+    ['arroz-costeno-extra-750g.webp', 'Arroz'],
+    ['aceite-primor-900ml.webp', 'Aceite'],
+    ['gaseosa-inca-kola-1.5l.webp', 'Gaseosa']
+  ];
   const hero = el(
     'section',
     { className: 'hero' },
@@ -65,92 +69,18 @@ export function mountHomePage(container) {
       el(
         'div',
         { className: 'hero-copy' },
-        el('div', { className: 'hero-badge' },
-          ICONS.store(16),
-          el('span', { text: 'COMERCIAL NOVA · RECOJO EN TIENDA FÍSICA' })
-        ),
-        el(
-          'h1',
-          {},
-          'Tu compra del día,',
-          el('br', { className: 'desktop-break' }),
-          ' lista para recoger.'
-        ),
-        el('p', {
-          className: 'desktop-copy',
-          text: 'Explora más de 50 productos de primera necesidad. Realiza tu pedido desde casa, asegura tus productos con 10 minutos de reserva garantizada y recoge en tienda física sin hacer colas.'
-        }),
-        el('p', {
-          className: 'mobile-copy',
-          text: 'Pide abarrotes y bebidas desde casa con recojo rápido en tienda.'
-        }),
-        el(
-          'div',
-          { className: 'hero-actions' },
-          el('a', { className: 'button hero-btn-primary', href: '/productos', dataset: { nav: 'true' }, text: 'Explorar catálogo completo' }),
-          el('a', {
-            className: 'button button-white secondary-action',
-            href: '/#pasos',
-            dataset: { nav: 'true' },
-            text: '¿Cómo funciona?'
-          })
-        ),
-        el('div', { className: 'hero-trust-row' },
-          el('span', { className: 'trust-item' }, ICONS.check(14), ' Stock en tiempo real'),
-          el('span', { className: 'trust-item' }, ICONS.check(14), ' Pago seguro con Yape'),
-          el('span', { className: 'trust-item' }, ICONS.check(14), ' Pase de recojo con QR')
+        el('p', { className: 'hero-kicker', text: 'TU BODEGA DE BARRIO' }),
+        el('h1', { text: 'Abarrotes y bebidas para tu compra diaria' }),
+        el('p', { className: 'hero-pickup' }, ICONS.store(20), 'Recojo en tienda'),
+        el('div', { className: 'hero-actions' },
+          el('a', { className: 'button hero-btn-primary', href: '/productos', dataset: { nav: 'true' }, text: 'Ver productos' })
         )
       ),
-      el('img', {
-        className: 'hero-desktop',
-        src: '/assets/figma/hero-desktop.svg',
-        alt: 'Canasta con productos de Comercial Nova',
-        width: '620',
-        height: '390'
-      }),
-      el('img', {
-        className: 'hero-mobile',
-        src: '/assets/figma/hero-mobile.svg',
-        alt: 'Canasta con productos de Comercial Nova',
-        width: '350',
-        height: '175'
-      })
-    )
-  );
-
-  // 2. Benefits Section con Iconos SVG
-  const benefits = el(
-    'section',
-    { className: 'benefits' },
-    el(
-      'div',
-      { className: 'container benefits-grid' },
-      el(
-        'div',
-        { className: 'benefit-card' },
-        el('div', { className: 'benefit-icon-wrapper' }, ICONS.clock(28)),
-        el('div', { className: 'benefit-text' },
-          el('strong', { text: 'Reserva de 10 minutos' }),
-          el('small', { text: 'Tus existencias quedan separadas al confirmar el pedido.' })
-        )
-      ),
-      el(
-        'div',
-        { className: 'benefit-card' },
-        el('div', { className: 'benefit-icon-wrapper' }, ICONS.badgeCheck(28)),
-        el('div', { className: 'benefit-text' },
-          el('strong', { text: 'Abono fácil con Yape' }),
-          el('small', { text: 'Paga con transferencia directa y sube tu comprobante.' })
-        )
-      ),
-      el(
-        'div',
-        { className: 'benefit-card' },
-        el('div', { className: 'benefit-icon-wrapper' }, ICONS.qr(28)),
-        el('div', { className: 'benefit-text' },
-          el('strong', { text: 'Entrega rápida con QR' }),
-          el('small', { text: 'Muestra tu pase digital en tienda y retira en minutos.' })
-        )
+      el('div', { className: 'hero-shelf' },
+        el('p', { className: 'hero-shelf-title', text: 'Lo esencial de tu bodega' }),
+        el('ul', { className: 'hero-products' }, ...heroProducts.map(([file, label]) =>
+          el('li', {}, el('img', { src: `/assets/productos/${file}`, alt: '' }), el('span', { text: label }))
+        ))
       )
     )
   );
@@ -164,7 +94,6 @@ export function mountHomePage(container) {
       'div',
       { className: 'section-heading' },
       el('div', {},
-        el('span', { className: 'eyebrow', text: 'EXPLORA NUESTROS PASILLOS' }),
         el('h2', { text: 'Compra por categoría' })
       ),
       el('a', { className: 'view-all-link', href: '/productos', dataset: { nav: 'true' }, text: 'Ver todo el catálogo →' })
@@ -227,12 +156,7 @@ export function mountHomePage(container) {
       'div',
       { className: 'container' },
       el('div', { className: 'steps-header' },
-        el('span', { className: 'eyebrow', text: 'PROCESO FÁCIL Y SEGURO' }),
-        el('h2', { text: '¿Cómo comprar para recojo en tienda?' }),
-        el('p', {
-          className: 'section-description',
-          text: 'Un recorrido rápido y transparente para que tus compras sean más ágiles.'
-        })
+        el('h2', { text: 'Cómo comprar' })
       ),
       el(
         'div',
@@ -305,7 +229,7 @@ export function mountHomePage(container) {
     )
   );
 
-  container.append(hero, benefits, categoriesSection, featuredSection, brandsSection, stepsSection, storeSection);
+  container.append(hero, categoriesSection, featuredSection, brandsSection, stepsSection, storeSection);
 
   function renderDynamic() {
     // Categorías con Iconos SVG

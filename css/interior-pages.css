@@ -1,0 +1,144 @@
+/* Market-label design for interior routes. The home and shared shell are unchanged. */
+#contenido :is(.catalog-page, .detail-page, .cart-page, .order-page, .auth-page, .not-found-page) {
+  --shop-paper: #fffdf8;
+  --shop-line: #dedacf;
+  --shop-shadow: 0 6px 24px rgb(25 71 52 / 7%);
+  --shop-radius: 18px;
+}
+
+#contenido :is(.catalog-page, .cart-page, .order-page) .page-heading {
+  background: var(--sage);
+  border-inline-start: 4px solid var(--green);
+  border-radius: var(--shop-radius);
+  margin-block: clamp(10px, 1.5vw, 20px) 18px;
+  padding: clamp(18px, 3vw, 34px);
+}
+
+#contenido :is(.catalog-page, .cart-page, .order-page) .page-heading h1 {
+  font-size: clamp(1.625rem, 1.18rem + 2vw, 2.75rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Catalog: one search surface, clearly marked filters, and shelf labels. */
+.catalog-page .catalog-toolbar {
+  background: var(--shop-paper);
+  border: 1px solid var(--shop-line);
+  border-radius: var(--shop-radius);
+  padding: clamp(12px, 2vw, 20px);
+}
+
+.catalog-page .catalog-toolbar select { min-width: 0; }
+
+.catalog-page .filters > a[aria-current="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.catalog-page .results > .section-description {
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.catalog-page .product-card {
+  background: var(--shop-paper);
+  border-radius: var(--shop-radius);
+}
+
+.catalog-page .product-card .product-info {
+  border-top: 1px dashed var(--shop-line);
+}
+
+.catalog-page .price,
+.detail-page .detail-price,
+.cart-page .cart-amount,
+.cart-page .summary .total,
+.order-page :is(.purchase-summary, .payment-deadline, .order-card) {
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-page .state,
+.cart-page .empty-cart,
+.not-found-page .not-found-card {
+  background: var(--shop-paper);
+  border: 1px dashed var(--green);
+  border-radius: var(--shop-radius);
+}
+
+/* Preserve product packaging proportions and the existing gallery interactions. */
+.detail-page .gallery .product-art {
+  border: 1px solid var(--shop-line);
+  border-radius: var(--shop-radius);
+}
+
+.detail-page .gallery-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -3px var(--green);
+}
+
+.detail-page .detail-price {
+  color: var(--green);
+  font-size: clamp(1.625rem, 1.25rem + 1.8vw, 2.75rem);
+}
+
+.detail-page .extra-info {
+  background: var(--shop-paper);
+  border: 1px solid var(--shop-line);
+  border-radius: var(--shop-radius);
+  padding: clamp(16px, 3vw, 32px);
+}
+
+/* Cart, checkout and orders share the dashed edge of a printed receipt. */
+.cart-page :is(.cart-list, .summary),
+.order-page :is(.checkout-card, .purchase-summary, .order-card, .payment-panel) {
+  border: 1px solid var(--shop-line);
+  border-radius: var(--shop-radius);
+  box-shadow: var(--shop-shadow);
+}
+
+.cart-page .summary,
+.order-page .purchase-summary {
+  background: var(--shop-paper);
+  border-top: 4px solid var(--green);
+}
+
+.cart-page .summary hr { border-top: 1px dashed var(--shop-line); }
+.cart-page .summary .total { font-size: 1.125rem; }
+.order-page .order-card { border-top: 3px solid var(--green); }
+
+/* Account, recovery and support surfaces. Status-specific colors stay intact. */
+.auth-page .auth-intro {
+  background: var(--sage);
+  border-radius: var(--shop-radius);
+  padding: clamp(16px, 3vw, 34px);
+}
+
+.auth-page .auth-panel,
+.profile-page :is(.profile-card, .profile-summary),
+.complaints-page :is(.complaints-form, .complaints-store-card) {
+  background: var(--shop-paper);
+  border: 1px solid var(--shop-line);
+  border-radius: var(--shop-radius);
+  box-shadow: var(--shop-shadow);
+}
+
+.auth-page .auth-panel,
+.profile-page .profile-summary,
+.complaints-page .complaints-store-card {
+  border-top: 4px solid var(--green);
+}
+
+.complaints-page textarea:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.not-found-page .not-found-card { border-top: 4px solid var(--green); }
+
+@media (max-width: 600px) {
+  .catalog-page .catalog-toolbar :is(input, select),
+  .cart-page .summary .button,
+  .not-found-page .not-found-actions .button { min-height: 44px; }
+
+  .auth-page .auth-intro { padding: 16px; }
+}

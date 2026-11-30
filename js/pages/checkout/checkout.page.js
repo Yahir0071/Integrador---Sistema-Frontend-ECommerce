@@ -7,7 +7,7 @@ import { ordersApi } from "../../core/orders.api.js";
 import { createStoreMapLink } from "../../shared/store-info.js";
 import { navigateTo } from "../../router.js";
 import {
-  createAcademicPaymentBanner,
+  createPaymentTestNotice,
   createCheckoutStep,
   createPaymentMethods,
   createPurchaseSummary,
@@ -237,7 +237,7 @@ export function mountCheckoutPage(container) {
         }),
         el("h1", { text: "Revisa tu compra" }),
         el("p", {
-          text: "Confirma tus datos y continúa al pago para recoger tu pedido en la bodega.",
+          text: "Revisa tus datos, tus productos y la información de recojo.",
         }),
       ),
     );
@@ -383,17 +383,13 @@ export function mountCheckoutPage(container) {
 
     const payment = createCheckoutStep(
       "03",
-      "Pago con QR",
-      "Yape o Plin, elige la aplicación que prefieras.",
-      createAcademicPaymentBanner(),
+      "Pago de prueba",
+      "No se realizará ningún cobro.",
+      createPaymentTestNotice(),
       createPaymentMethods(),
       el("p", {
         className: "checkout-payment-note",
-        text: "Después de confirmar tu pedido verás el espacio del QR de pago y podrás adjuntar tu comprobante de forma manual. El personal revisará el pago antes de preparar tu compra.",
-      }),
-      el("p", {
-        className: "checkout-qr-hint",
-        text: "Estado del QR de pago: demostración académica universitaria (UTP) mientras se incorpora la imagen definitiva proporcionada por la bodega.",
+        text: "Después de confirmar, podrás adjuntar una imagen de prueba para continuar.",
       }),
     );
 
@@ -419,6 +415,8 @@ export function mountCheckoutPage(container) {
         precio: line.producto.precioVenta,
       })),
       cartStore.total,
+      "Resumen de tu compra",
+      "Total del pedido",
     );
 
     summary.append(
@@ -431,7 +429,7 @@ export function mountCheckoutPage(container) {
       }),
       el("p", {
         className: "purchase-next-step",
-        text: "Siguiente paso: pagar con Yape o Plin",
+        text: "Siguiente paso: adjuntar una imagen de prueba",
       }),
       el(
         "div",

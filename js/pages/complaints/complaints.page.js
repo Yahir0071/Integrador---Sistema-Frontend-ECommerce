@@ -7,7 +7,7 @@ const PHONE_PATTERN = /^9\d{8}$/;
 
 /**
  * Renderiza la vista del Libro de Reclamaciones Virtual (`/libro-de-reclamaciones`).
- * Incluye aviso institucional acorde al alcance académico universitario (UTP)
+ * Incluye un aviso sobre el alcance del formulario de prueba
  * y formulario de registro referencial conforme a la Ley N° 29571.
  *
  * @param {HTMLElement} container
@@ -95,9 +95,9 @@ export function mountComplaintsPage(container) {
       el(
         'aside',
         { className: 'demo-banner', role: 'note' },
-        el('strong', { text: 'Alcance académico universitario (UTP)' }),
+        el('strong', { text: 'Formulario de prueba: no es un canal oficial' }),
         el('p', {
-          text: 'Este módulo forma parte de la demostración académica del Proyecto Integrador (UTP). Los registros enviados aquí sirven únicamente para validar el flujo de atención y no generan un expediente legal ni ante INDECOPI.'
+          text: 'Usa datos ficticios. Este formulario no envía reclamos ni correos y no genera un expediente legal ni ante INDECOPI.'
         })
       )
     );
@@ -119,10 +119,10 @@ export function mountComplaintsPage(container) {
           el(
             'section',
             { className: 'panel complaints-confirmation', role: 'status' },
-            el('span', { className: 'status-pill', text: 'Constancia de demostración' }),
+            el('span', { className: 'status-pill', text: 'Constancia de prueba' }),
             el('h2', { text: `Registro referencial ${submittedCode}` }),
             el('p', {
-              text: 'Tu hoja de reclamación simulada se registró localmente para fines académicos. En la versión oficial en producción se emitirá copia al correo ingresado.'
+              text: 'Prueba completada. No se envió ningún reclamo ni correo.'
             }),
             el(
               'div',

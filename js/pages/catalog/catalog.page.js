@@ -2,6 +2,7 @@ import { el, clearElement } from '../../shared/dom.js';
 import { catalogStore } from '../../core/catalog.store.js';
 import { cartStore } from '../../core/cart.store.js';
 import { createProductCard } from '../../components/product-card/product-card.component.js';
+import { ICONS } from '../../shared/icons.js';
 import { navigateTo } from '../../router.js';
 
 function normalizeText(str) {
@@ -33,7 +34,7 @@ export function mountCatalogPage(container, { queryParams }) {
     el('a', { className: 'eyebrow', href: '/', dataset: { nav: 'true' }, text: 'INICIO / PRODUCTOS' }),
     el('h1', { text: 'Catálogo de Comercial Nova' }),
     el('p', {
-      text: 'Abarrotes, bebidas y artículos para el hogar. Consulta disponibilidad en tiempo real y arma tu pedido para recojo en tienda.'
+      text: 'Abarrotes, bebidas y artículos para el hogar. Compra para recojo en tienda.'
     })
   );
 
@@ -41,8 +42,8 @@ export function mountCatalogPage(container, { queryParams }) {
 
   const searchInput = el('input', {
     type: 'search',
-    'aria-label': 'Buscar producto o marca',
-    placeholder: 'Buscar producto o marca (ej. Gloria, arroz)...',
+    id: 'catalog-search',
+    placeholder: 'Ej.: leche, arroz, Gloria',
     value: query,
     onInput: e => {
       query = e.target.value;
@@ -68,21 +69,26 @@ export function mountCatalogPage(container, { queryParams }) {
   );
   sortSelect.value = sort;
 
-  const toolbar = el('div', { className: 'catalog-toolbar' }, searchInput, sortSelect);
+  const toolbar = el('div', { className: 'catalog-toolbar' },
+    el('div', { className: 'catalog-search' },
+      el('label', { for: 'catalog-search', text: 'Buscar productos' }),
+      searchInput
+    ),
+    sortSelect
+  );
   const countDescription = el('p', { className: 'section-description' });
   const resultsBody = el('div');
 
   const resultsSection = el(
     'section',
     { className: 'results', 'aria-label': 'Resultados del catálogo' },
-    toolbar,
     el('h2', { text: 'Productos para tu día a día' }),
     countDescription,
     resultsBody
   );
 
   const layout = el('div', { className: 'catalog-layout' }, filtersAside, resultsSection);
-  const page = el('div', { className: 'container catalog-page' }, heading, layout);
+  const page = el('div', { className: 'container catalog-page' }, heading, toolbar, layout);
   container.appendChild(page);
 
   function syncUrl(replace = false) {
@@ -137,6 +143,7 @@ export function mountCatalogPage(container, { queryParams }) {
       {
         href: query ? `/productos?buscar=${encodeURIComponent(query)}` : '/productos',
         className: !category ? 'selected' : '',
+        'aria-current': !category ? 'true' : 'false',
         onClick: e => {
           e.preventDefault();
           category = 0;
@@ -146,8 +153,10 @@ export function mountCatalogPage(container, { queryParams }) {
           renderResults();
         }
       },
-      el('span', { className: 'filter-radio-dot', 'aria-hidden': 'true' }),
-      ' Todos los productos'
+      el('span', { className: 'filter-marker', 'aria-hidden': 'true' },
+        el('span', { className: 'filter-radio-dot' })
+      ),
+      el('span', { className: 'filter-label', text: 'Todos los productos' })
     );
     filtersAside.appendChild(allLink);
 
@@ -161,6 +170,7 @@ export function mountCatalogPage(container, { queryParams }) {
         {
           href: `/productos?${params.toString()}`,
           className: selected ? 'selected' : '',
+          'aria-current': selected ? 'true' : 'false',
           onClick: e => {
             e.preventDefault();
             category = c.id;
@@ -170,8 +180,8 @@ export function mountCatalogPage(container, { queryParams }) {
             renderResults();
           }
         },
-        el('span', { className: 'filter-radio-dot', 'aria-hidden': 'true' }),
-        ` ${c.nombre}`
+        el('span', { className: 'filter-marker', 'aria-hidden': 'true' }, ICONS.category(c.nombre, 20)),
+        el('span', { className: 'filter-label', text: c.nombre })
       );
       filtersAside.appendChild(catLink);
     }

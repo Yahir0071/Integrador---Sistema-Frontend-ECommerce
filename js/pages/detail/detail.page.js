@@ -26,6 +26,10 @@ export function mountDetailPage(container, { params }) {
     const activeElementId = document.activeElement?.id || '';
     clearElement(page);
     const product = catalogStore.products.find(p => p.id === productId);
+    const rawDescription = product?.descripcion?.trim();
+    const description = /^producto de demostraci[oó]n acad[eé]mica[.!]?$/i.test(rawDescription || '')
+      ? ''
+      : rawDescription;
 
     const breadcrumb = el(
       'nav',
@@ -117,7 +121,7 @@ export function mountDetailPage(container, { params }) {
           text:
             tabKey === 'unit'
               ? product.nombre
-              : product.descripcion ||
+              : description ||
                 'Consulta la presentación y las indicaciones del producto en tienda.'
         }),
         el('p', { text: `${product.marca || ''} · ${product.unidadMedida}` })
@@ -203,7 +207,6 @@ export function mountDetailPage(container, { params }) {
       { className: 'detail-copy' },
       el('span', { className: 'eyebrow', text: `${product.categoriaNombre} / ${product.marca || ''}` }),
       el('h1', { text: product.nombre }),
-      el('p', { text: product.descripcion || 'Un básico para tu compra de todos los días.' }),
       el('strong', { className: 'detail-price', text: formatMoney(product.precioVenta) }),
       el('small', { text: 'Precio de venta del catálogo de la tienda' }),
       el('p', {
@@ -229,7 +232,7 @@ export function mountDetailPage(container, { params }) {
         type: 'button',
         className: 'button button-orange',
         disabled: cartStore.quantity(product.id) >= product.disponible,
-        text: 'Añadir al carrito',
+        text: 'Agregar al carrito',
         onClick: () => {
           cartStore.add(product, amount);
         }
@@ -256,7 +259,7 @@ export function mountDetailPage(container, { params }) {
         'div',
         {},
         el('h2', { text: 'Descripción' }),
-        el('p', { text: product.descripcion || `${product.nombre} de ${product.marca || 'la bodega'}.` })
+        el('p', { text: description || product.nombre })
       ),
       el(
         'div',
