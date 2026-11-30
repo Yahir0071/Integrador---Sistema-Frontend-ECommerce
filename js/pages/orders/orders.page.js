@@ -1,6 +1,7 @@
+import { isUnread, markOrderDecisionsRead, orderDecisions, subscribeOrderNotices, latestNoticeOrders, refreshOrderNotices } from '../../core/order-notices.js';
 import { el, clearElement } from '../../shared/dom.js';
 import { formatMoney, formatDateTime } from '../../shared/format.js';
-import { ordersApi, orderStatus } from '../../core/orders.api.js';
+import { orderStatus } from '../../core/orders.api.js';
 
 /**
  * Renderiza la página de Mis Pedidos (`/pedidos`).
@@ -15,6 +16,7 @@ export function mountOrdersPage(container) {
   let orders = [];
   let loading = false;
   let errorText = '';
+  let showingNotifications = false;
 
   const page = el('div', { className: 'container order-page' });
   container.appendChild(page);
@@ -25,7 +27,7 @@ export function mountOrdersPage(container) {
     errorText = '';
     render();
     try {
-      const items = await ordersApi.list();
+      const items = await refreshOrderNotices();
       if (destroyed) return;
       orders = Array.isArray(items) ? items : [];
       loading = false;
@@ -64,6 +66,43 @@ export function mountOrdersPage(container) {
 
     if (loading) {
       page.appendChild(el('p', { role: 'status', text: 'Cargando pedidos…' }));
+    }
+
+    if (loading || errorText) return;
+
+    const decisions = orderDecisions(latestNoticeOrders(orders));
+    const views = el('div', { className: 'order-view-switch', role: 'group', 'aria-label': 'Vistas de mis pedidos' });
+    for (const [isNotifications, text] of [[false, 'Pedidos'], [true, 'Notificaciones']]) {
+      views.append(el('button', {
+        type: 'button', text, 'aria-pressed': String(showingNotifications === isNotifications),
+        onClick: () => {
+          if (showingNotifications === isNotifications) return;
+          showingNotifications = isNotifications;
+          render();
+          page.querySelector('.order-view-switch [aria-pressed="true"]').focus();
+        }
+      }, isNotifications && el('span', { className: 'order-tab-indicator', hidden: true },
+        el('span', { className: 'order-unread-dot', 'aria-hidden': 'true' }),
+        el('span', { className: 'visually-hidden', text: 'Hay notificaciones sin leer' })
+      )));
+    }
+    page.append(views);
+    renderIndicator();
+
+    if (showingNotifications) {
+      const list = el('section', { 'aria-labelledby': 'order-notifications' },
+        el('h2', { id: 'order-notifications', text: 'Notificaciones de pedidos' }));
+      if (!decisions.length) list.append(el('p', { className: 'state', text: 'Todavía no hay aprobaciones ni rechazos.' }));
+      for (const { order, event, key } of decisions) {
+        list.append(el('a', { className: 'panel order-card', href: '/pedidos/' + encodeURIComponent(order.id), dataset: { nav: 'true' } },
+          el('div', {}, el('h3', { text: event.estado === 'PAGADO' ? 'Comprobante aprobado' : 'Comprobante rechazado' }, isUnread(key) && el('span', { className: 'order-unread-dot', 'aria-label': 'Nuevo' })),
+            el('p', { text: order.numero })),
+          el('time', { datetime: event.fecha, text: formatDateTime(event.fecha, true) })
+        ));
+      }
+      page.append(list);
+      markOrderDecisionsRead(decisions);
+      return;
     }
 
     orders.forEach(order => {
@@ -109,9 +148,23 @@ export function mountOrdersPage(container) {
     }
   }
 
+  function renderIndicator(unread) {
+    const indicator = page.querySelector('.order-tab-indicator');
+    if (indicator) indicator.hidden = !(unread ?? orderDecisions(latestNoticeOrders(orders)).some(({ key }) => isUnread(key)));
+  }
+
+  const unsubscribe = subscribeOrderNotices(unread => {
+    renderIndicator(unread);
+    if (showingNotifications && unread && !loading) {
+      const hadTabFocus = document.activeElement?.matches('.order-view-switch button');
+      render();
+      if (hadTabFocus) page.querySelector('.order-view-switch [aria-pressed="true"]')?.focus();
+    }
+  });
   void load();
 
   return () => {
     destroyed = true;
+    unsubscribe();
   };
 }

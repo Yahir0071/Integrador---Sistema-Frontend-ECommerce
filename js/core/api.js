@@ -62,7 +62,8 @@ export async function apiFetch(path, options = {}) {
     throw new ApiError(0, null, 'No pudimos conectar con la tienda. Inténtalo nuevamente.');
   }
 
-  if (isBackendApi && response.status === 401 && !targetUrl.endsWith('/login')) {
+  if (isBackendApi && response.status === 401 && !targetUrl.endsWith('/login') &&
+      !options.signal?.aborted && sessionState.get() === token) {
     sessionState.set(null, 'expired');
   }
 

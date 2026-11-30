@@ -17,7 +17,6 @@ export function mountDetailPage(container, { params }) {
 
   const productId = Number(params.id);
   let amount = 1;
-  let activeTab = 'front';
 
   const page = el('div', { className: 'container detail-page' });
   container.appendChild(page);
@@ -97,109 +96,7 @@ export function mountDetailPage(container, { params }) {
     }
 
     // Gallery con pestañas accesibles (preserva foco y estado ARIA)
-    const tabSpecs = [
-      { key: 'front', id: 'tab-front', label: 'Vista frontal' },
-      { key: 'unit', id: 'tab-unit', label: 'Presentación' },
-      { key: 'info', id: 'tab-info', label: 'Información' }
-    ];
-
-    const galleryPanel = el('div', {
-      id: 'product-gallery-panel',
-      role: 'tabpanel',
-      'aria-labelledby': `tab-${activeTab}`
-    });
-
-    function buildPanelContent(tabKey) {
-      if (tabKey === 'front') {
-        return createProductArt(product, false);
-      }
-      return el(
-        'div',
-        { className: 'gallery-info panel' },
-        el('h2', { text: tabKey === 'unit' ? 'Presentación' : 'Información' }),
-        el('p', {
-          text:
-            tabKey === 'unit'
-              ? product.nombre
-              : description ||
-                'Consulta la presentación y las indicaciones del producto en tienda.'
-        }),
-        el('p', { text: `${product.marca || ''} · ${product.unidadMedida}` })
-      );
-    }
-
-    const tabButtons = {};
-
-    function selectTab(nextKey, moveFocus = false) {
-      activeTab = nextKey;
-      clearElement(galleryPanel);
-      galleryPanel.setAttribute('aria-labelledby', `tab-${activeTab}`);
-      galleryPanel.appendChild(buildPanelContent(activeTab));
-
-      for (const spec of tabSpecs) {
-        const btn = tabButtons[spec.key];
-        if (!btn) continue;
-        const selected = spec.key === activeTab;
-        btn.className = selected ? 'active' : '';
-        btn.setAttribute('aria-selected', String(selected));
-        btn.setAttribute('tabindex', selected ? '0' : '-1');
-      }
-
-      if (moveFocus && tabButtons[activeTab]) {
-        tabButtons[activeTab].focus();
-      }
-    }
-
-    const galleryTabs = el('div', {
-      className: 'gallery-tabs',
-      role: 'tablist',
-      'aria-label': 'Información del producto',
-      onKeydown: event => {
-        const idx = tabSpecs.findIndex(t => t.key === activeTab);
-        if (idx === -1) return;
-        let nextIdx = null;
-        if (event.key === 'ArrowRight') {
-          nextIdx = (idx + 1) % tabSpecs.length;
-        } else if (event.key === 'ArrowLeft') {
-          nextIdx = (idx - 1 + tabSpecs.length) % tabSpecs.length;
-        } else if (event.key === 'Home') {
-          nextIdx = 0;
-        } else if (event.key === 'End') {
-          nextIdx = tabSpecs.length - 1;
-        }
-        if (nextIdx !== null) {
-          event.preventDefault();
-          selectTab(tabSpecs[nextIdx].key, true);
-        }
-      }
-    });
-
-    for (const spec of tabSpecs) {
-      const selected = activeTab === spec.key;
-      const btn = el('button', {
-        id: spec.id,
-        type: 'button',
-        role: 'tab',
-        'aria-selected': String(selected),
-        'aria-controls': 'product-gallery-panel',
-        tabindex: selected ? '0' : '-1',
-        className: selected ? 'active' : '',
-        text: spec.label,
-        onClick: () => selectTab(spec.key, false)
-      });
-      tabButtons[spec.key] = btn;
-      galleryTabs.appendChild(btn);
-    }
-
-    galleryPanel.appendChild(buildPanelContent(activeTab));
-
-    const gallery = el(
-      'div',
-      { className: 'gallery' },
-      galleryPanel,
-      galleryTabs,
-      el('small', { className: 'art-caption', text: 'Imagen referencial del producto.' })
-    );
+    const gallery = el('div', { className: 'gallery' }, createProductArt(product));
 
     // Detail copy
     const detailCopy = el(
@@ -208,7 +105,6 @@ export function mountDetailPage(container, { params }) {
       el('span', { className: 'eyebrow', text: `${product.categoriaNombre} / ${product.marca || ''}` }),
       el('h1', { text: product.nombre }),
       el('strong', { className: 'detail-price', text: formatMoney(product.precioVenta) }),
-      el('small', { text: 'Precio de venta del catálogo de la tienda' }),
       el('p', {
         className: 'availability',
         text:
@@ -245,7 +141,6 @@ export function mountDetailPage(container, { params }) {
     }
 
     detailCopy.append(
-      el('p', { className: 'detail-note', text: '✓ Podrás revisar cantidades y total en el carrito.' }),
       el('p', { className: 'detail-note', text: '✓ Compra para recojo en tienda.' }),
       el('small', { text: `Código: ${product.codigo} · Unidad: ${product.unidadMedida}` })
     );
@@ -255,12 +150,7 @@ export function mountDetailPage(container, { params }) {
     const extraInfo = el(
       'section',
       { className: 'extra-info' },
-      el(
-        'div',
-        {},
-        el('h2', { text: 'Descripción' }),
-        el('p', { text: description || product.nombre })
-      ),
+      description && !product.nombre.toLowerCase().includes(description.toLowerCase()) ? el('div', {}, el('h2', { text: 'Descripción' }), el('p', { text: description })) : null,
       el(
         'div',
         {},

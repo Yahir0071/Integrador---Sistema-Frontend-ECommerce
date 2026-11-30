@@ -7,7 +7,6 @@ import { catalogStore } from "../../core/catalog.store.js";
 import { createStoreMapLink } from "../../shared/store-info.js";
 import {
   PAYMENT_INFO,
-  createPaymentTestNotice,
   createPaymentMethods,
   createPaymentQr,
   createPurchaseSummary,
@@ -224,8 +223,6 @@ export function mountOrderDetailPage(container, { params }) {
 
     const p = order;
 
-    page.appendChild(createPaymentTestNotice());
-
     const leftPanel = el("section", { className: "panel payment-panel" });
 
     if (p.estado === "PENDIENTE_PAGO") {
@@ -235,15 +232,15 @@ export function mountOrderDetailPage(container, { params }) {
         el(
           "div",
           { className: "payment-panel-heading" },
-          el("span", { className: "status-pill", text: "Pedido confirmado" }),
-          el("h2", { text: PAYMENT_INFO.qrStatus === "official" ? "Paga con Yape o Plin" : "Comprobante de prueba" }),
+          el("span", { className: "status-pill", text: "Esperando comprobante" }),
+          el("h2", { text: PAYMENT_INFO.qrStatus === "official" && !p.demo ? "Paga con Yape o Plin" : "Adjunta tu comprobante" }),
           el("p", {
-            text: PAYMENT_INFO.qrStatus === "official"
+            text: PAYMENT_INFO.qrStatus === "official" && !p.demo
               ? "Un único QR para pagar desde tu aplicación preferida."
-              : "No realices transferencias. Adjunta solo una imagen de prueba.",
+              : "No realices transferencias ni adjuntes comprobantes reales.",
           }),
         ),
-        el(
+        PAYMENT_INFO.qrStatus === "official" && !p.demo ? el(
           "div",
           { className: "payment-instructions" },
           createPaymentQr(),
@@ -268,10 +265,10 @@ export function mountOrderDetailPage(container, { params }) {
               text: "Verifica el titular y el importe antes de pagar. Luego adjunta tu comprobante para que podamos revisarlo.",
             }),
           ),
-        ),
+        ) : null,
         el("p", {
           className: "payment-deadline",
-          text: `Productos reservados hasta ${formatDateTime(p.vence, true)}. Si el plazo terminó, cancela y crea otro pedido. Si ya pagaste, contacta a la bodega antes de volver a pagar.`,
+          text: `Reserva hasta ${formatDateTime(p.vence, true)}. Si vence, vuelve al carrito para intentar de nuevo.`,
         }),
         el(
           "div",

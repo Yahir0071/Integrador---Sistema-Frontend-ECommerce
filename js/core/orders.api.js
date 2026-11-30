@@ -28,8 +28,8 @@ export const ordersApi = {
   },
 
   /** Lista los pedidos del cliente autenticado (`GET /api/pedidos`). */
-  list() {
-    return apiFetch('/api/pedidos', { method: 'GET' });
+  list({ signal } = {}) {
+    return apiFetch('/api/pedidos', { method: 'GET', signal });
   },
 
   /** Obtiene el detalle de un pedido (`GET /api/pedidos/{id}`). */
@@ -47,6 +47,13 @@ export const ordersApi = {
       method: 'POST',
       body: { clave, items }
     });
+  },
+
+  createTest(clave, items, file) {
+    const body = new FormData();
+    body.append('pedido', new Blob([JSON.stringify({ clave, items })], { type: 'application/json' }));
+    body.append('archivo', file);
+    return apiFetch('/api/pedidos/prueba', { method: 'POST', body });
   },
 
   /** Cancela un pedido en estado `PENDIENTE_PAGO` (`POST /api/pedidos/{id}/cancelar`). */

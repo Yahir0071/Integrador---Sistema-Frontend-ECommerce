@@ -1,3 +1,4 @@
+import { formatMoney } from "../../shared/format.js";
 import { el, clearElement } from "../../shared/dom.js";
 import { CONFIG } from "../../config.js";
 import { authStore } from "../../core/auth.store.js";
@@ -7,7 +8,8 @@ import { ordersApi } from "../../core/orders.api.js";
 import { createStoreMapLink } from "../../shared/store-info.js";
 import { navigateTo } from "../../router.js";
 import {
-  createPaymentTestNotice,
+  PAYMENT_INFO,
+  createPaymentQr,
   createCheckoutStep,
   createPaymentMethods,
   createPurchaseSummary,
@@ -41,6 +43,8 @@ export function mountCheckoutPage(container) {
   let destroyed = false;
   let shop = null;
   let pending = false;
+  let receipt = null;
+  let receiptError = "";
   let errorText = "";
   let syncNotices = [];
 
@@ -82,6 +86,13 @@ export function mountCheckoutPage(container) {
       return;
     }
 
+    if (shop.demo && (!receipt || !['image/png', 'image/jpeg'].includes(receipt.type) || receipt.size > 3 * 1024 * 1024)) {
+      receiptError = receipt ? 'Selecciona un archivo PNG o JPEG de hasta 3 MB.' : 'Adjunta el comprobante antes de enviar.';
+      render();
+      page.querySelector('#checkout-receipt')?.focus();
+      return;
+    }
+
     const previousSnapshot = lines.map((l) => ({
       id: l.id,
       nombre: l.producto.nombre,
@@ -95,40 +106,39 @@ export function mountCheckoutPage(container) {
       precioEsperado: l.producto.precioVenta,
     }));
 
-    const fingerprint = JSON.stringify(items);
-    let clave = generateUUID();
-
-    try {
-      const saved = JSON.parse(
-        sessionStorage.getItem(CONFIG.ORDER_INTENT_KEY) || "null",
-      );
-      if (
-        saved?.fingerprint === fingerprint &&
-        typeof saved.clave === "string"
-      ) {
-        clave = saved.clave;
-      }
-      sessionStorage.setItem(
-        CONFIG.ORDER_INTENT_KEY,
-        JSON.stringify({ clave, fingerprint }),
-      );
-    } catch {
-      /* El botón permanece deshabilitado durante la solicitud. */
-    }
-
+    receiptError = "";
+    const submittedReceipt = receipt;
     pending = true;
     errorText = "";
     syncNotices = [];
     render();
 
     try {
-      const order = await ordersApi.create(clave, items);
+      const receiptHash = shop.demo
+        ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await submittedReceipt.arrayBuffer())),
+          byte => byte.toString(16).padStart(2, '0')).join('')
+        : null;
+      if (destroyed) return;
+      const fingerprint = JSON.stringify(shop.demo ? { items, receiptHash } : items);
+      let clave = generateUUID();
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(CONFIG.ORDER_INTENT_KEY) || 'null');
+        if (saved?.fingerprint === fingerprint && typeof saved.clave === 'string') clave = saved.clave;
+        sessionStorage.setItem(CONFIG.ORDER_INTENT_KEY, JSON.stringify({ clave, fingerprint }));
+      } catch {
+        /* El botón permanece deshabilitado durante la solicitud. */
+      }
+
+      const order = shop.demo
+        ? await ordersApi.createTest(clave, items, submittedReceipt)
+        : await ordersApi.create(clave, items);
       if (destroyed) return;
 
       cartStore.deductPurchased(items);
       clearOrderIntent();
       cartStore.setMessage(
-        "Pedido creado. Revisa las instrucciones y adjunta tu comprobante.",
+        shop.demo ? "Comprobante recibido. Tu pedido está pendiente de revisión." : "Pedido creado. Revisa las instrucciones y adjunta tu comprobante.",
+        { temporary: true },
       );
       navigateTo(`/pedidos/${encodeURIComponent(order.id)}`);
     } catch (e) {
@@ -209,7 +219,9 @@ export function mountCheckoutPage(container) {
           status === 502 || status === 503 || status === 504
             ? backendMessage ||
               "El servicio no está disponible temporalmente. Intenta nuevamente en unos segundos."
-            : "El servidor tuvo un problema al procesar el pedido. No repitas el pago; revisa “Mis pedidos” y vuelve a intentarlo más tarde.";
+            : shop.demo
+              ? "No pudimos confirmar la recepción del comprobante. Revisa “Mis pedidos” antes de volver a enviarlo."
+              : "El servidor tuvo un problema al procesar el pedido. No repitas el pago; revisa “Mis pedidos” y vuelve a intentarlo más tarde.";
 
         // Otros errores
       } else {
@@ -383,14 +395,40 @@ export function mountCheckoutPage(container) {
 
     const payment = createCheckoutStep(
       "03",
-      "Pago de prueba",
-      "No se realizará ningún cobro.",
-      createPaymentTestNotice(),
-      createPaymentMethods(),
-      el("p", {
-        className: "checkout-payment-note",
-        text: "Después de confirmar, podrás adjuntar una imagen de prueba para continuar.",
-      }),
+      shop?.demo ? "Adjunta tu comprobante" : "Pago",
+      shop?.demo ? "Adjunta una imagen para enviar el pedido a revisión." : "Revisa las instrucciones del siguiente paso.",
+      shop?.demo ? el("div", { className: "checkout-test-reference" },
+        el("div", { className: "payment-instructions" },
+          createPaymentQr(),
+          el("div", { className: "payment-destination" },
+            createPaymentMethods({ test: true }),
+            el("span", { className: "checkout-field-label", text: "Titular de la cuenta" }),
+            el("strong", { className: "payment-holder", text: shop.titular?.trim() || PAYMENT_INFO.titular }),
+            el("span", { className: "checkout-field-label", text: "Importe del pedido" }),
+            el("strong", { className: "payment-amount", text: formatMoney(cartStore.total) })
+          )
+        )
+      ) : createPaymentMethods(),
+      shop?.demo ? el("div", { className: "receipt-form" },
+        el("label", { for: "checkout-receipt", text: "Comprobante (PNG o JPEG, máximo 3 MB)" }),
+        el("input", {
+          id: "checkout-receipt", type: "file", accept: "image/png,image/jpeg", disabled: pending,
+          "aria-invalid": String(Boolean(receiptError)),
+          "aria-describedby": receiptError ? "checkout-receipt-error" : "checkout-receipt-name",
+          onChange: event => {
+            receipt = event.target.files[0] || null;
+            if (receiptError && receipt && ['image/png', 'image/jpeg'].includes(receipt.type) && receipt.size <= 3 * 1024 * 1024) {
+              receiptError = '';
+              event.target.setAttribute('aria-invalid', 'false');
+              event.target.setAttribute('aria-describedby', 'checkout-receipt-name');
+              page.querySelector('#checkout-receipt-error').hidden = true;
+            }
+            page.querySelector('#checkout-receipt-name').textContent = receipt?.name || 'Sin imagen seleccionada';
+          },
+        }),
+        el("p", { id: "checkout-receipt-error", className: "field-error", hidden: !receiptError, text: receiptError }),
+        el("small", { id: "checkout-receipt-name", role: "status", text: receipt?.name || "Sin imagen seleccionada" }),
+      ) : null,
     );
 
     const leftPanel = el(
@@ -424,19 +462,19 @@ export function mountCheckoutPage(container) {
         type: "button",
         className: "button button-orange",
         disabled: pending || !shop,
-        text: pending ? "Confirmando pedido…" : "Confirmar pedido",
+        text: pending ? "Enviando…" : shop?.demo ? "Enviar comprobante y pedido" : "Confirmar pedido",
         onClick: submitOrder,
       }),
       el("p", {
         className: "purchase-next-step",
-        text: "Siguiente paso: adjuntar una imagen de prueba",
+        text: shop?.demo ? "El stock se reserva al enviar el comprobante." : "Siguiente paso: adjuntar tu comprobante",
       }),
       el(
         "div",
         { className: "checkout-reservation" },
-        el("strong", { text: "Tus productos quedan reservados" }),
+        el("strong", { text: shop?.demo ? "Reserva durante la revisión" : "Tus productos quedan reservados" }),
         el("p", {
-          text: "Tienes 10 minutos desde la confirmación para adjuntar el comprobante. Durante la revisión, tu reserva se mantiene.",
+          text: shop?.demo ? "Antes de enviar no se crea un pedido ni se reserva inventario. La reserva se mantiene mientras revisamos el comprobante." : "Tienes 10 minutos desde la confirmación para adjuntar el comprobante. Durante la revisión, tu reserva se mantiene.",
         }),
       ),
     );

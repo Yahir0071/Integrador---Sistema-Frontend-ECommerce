@@ -242,10 +242,6 @@ export function mountAuthPage(container, { register = false, queryParams }) {
         values[name] = e.target.value;
         serverFieldErrors[name] = '';
         updateFieldError(name);
-      },
-      onBlur: () => {
-        touched[name] = true;
-        updateFieldError(name);
       }
     });
     const errorEl = el('small', {
@@ -419,10 +415,6 @@ export function mountAuthPage(container, { register = false, queryParams }) {
     onInput: e => {
       values.password = e.target.value;
       serverFieldErrors.password = '';
-      updateFieldError('password');
-    },
-    onBlur: () => {
-      touched.password = true;
       updateFieldError('password');
     }
   });

@@ -91,8 +91,12 @@ class CartStore {
     return this._message;
   }
 
-  setMessage(msg) {
+  setMessage(msg, { temporary = false } = {}) {
+    clearTimeout(this._messageTimer);
     this._message = msg || '';
+    if (temporary && msg) {
+      this._messageTimer = setTimeout(() => this.setMessage(''), 5000);
+    }
     this._notify();
   }
 
@@ -124,7 +128,7 @@ class CartStore {
       return;
     }
     this.set(product, cantidad);
-    this.setMessage(`${product.nombre} se añadió a tu carrito.`);
+    this.setMessage(`${product.nombre} se añadió a tu carrito.`, { temporary: true });
   }
 
   set(product, amount) {

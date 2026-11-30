@@ -1,3 +1,4 @@
+import { subscribeOrderNotices, watchOrderNotices } from './core/order-notices.js';
 import { authStore } from './core/auth.store.js';
 import { cartStore } from './core/cart.store.js';
 import { catalogStore } from './core/catalog.store.js';
@@ -92,9 +93,12 @@ function bootstrapApp() {
     footer.updateForRoute(pathname);
   });
 
+  subscribeOrderNotices(unread => header.renderOrderNotices(unread));
   authStore.subscribe(() => {
     header.renderAccount();
+    watchOrderNotices(authStore.user);
   });
+  watchOrderNotices(authStore.user);
 
   cartStore.subscribe(() => {
     header.renderCart();

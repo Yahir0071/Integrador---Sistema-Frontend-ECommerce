@@ -633,3 +633,44 @@ main:focus {
     font-size: 19px;
   }
 }
+
+.account-menu { position: relative; }
+.account-menu > summary { cursor: pointer; list-style: none; }
+.account-menu > summary::after { content: "▾"; }
+.account-menu > summary::-webkit-details-marker { display: none; }
+.account-menu > summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.account-menu-items {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  width: max-content;
+  min-width: 160px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px #0002;
+  padding: 5px;
+}
+.account-menu-items > :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.account-menu-items > :is(a, button):hover { background: var(--sage); }
+
+.order-unread-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b42318;
+  margin-inline-start: 6px;
+  flex: 0 0 9px;
+}
+
+.menu-button { position: relative; }
+.menu-button .order-unread-dot { position: absolute; inset-block-start: 5px; inset-inline-end: 0; }

@@ -108,7 +108,7 @@ export function mountCartPage(container) {
         'div',
         { className: 'cart-amount' },
         qtyControl,
-        el('strong', { text: formatMoney(lineSubtotal) })
+        el('div', { className: 'cart-line-total' }, el('small', { text: 'Subtotal' }), el('strong', { text: formatMoney(lineSubtotal) }))
       );
 
       cartList.appendChild(el('article', { className: 'cart-row' }, artLink, description, amountBox));
@@ -137,7 +137,7 @@ export function mountCartPage(container) {
       el(
         'div',
         { className: 'summary-row total' },
-        el('strong', { text: 'Total' }),
+        el('strong', { text: 'Total de productos' }),
         el('strong', { text: formatMoney(cartStore.total) })
       ),
       el('p', { text: 'Podrás revisar tus datos antes de continuar. Tu carrito aún no reserva productos.' }),
