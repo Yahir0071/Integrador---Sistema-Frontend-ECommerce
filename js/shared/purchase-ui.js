@@ -26,10 +26,10 @@ export function createPaymentTestNotice() {
   );
 }
 
-export function createPaymentMethods() {
+export function createPaymentMethods({ test = false } = {}) {
   return el(
     "div",
-    { className: "payment-methods", "aria-label": "Yape o Plin, un único QR" },
+    { className: "payment-methods", "aria-label": test ? "Yape o Plin, solo como referencia" : "Yape o Plin, un único QR" },
     el("span", {
       className: "payment-brand payment-brand--yape",
       text: "Yape",
@@ -39,7 +39,7 @@ export function createPaymentMethods() {
       className: "payment-brand payment-brand--plin",
       text: "Plin",
     }),
-    el("span", { className: "payment-method-caption", text: "Un solo QR" }),
+    el("span", { className: "payment-method-caption", text: test ? "Solo referencia" : "Un solo QR" }),
   );
 }
 
@@ -177,7 +177,7 @@ export function createPaymentQr() {
     src: PAYMENT_INFO.qrSrc,
     alt:
       PAYMENT_INFO.qrStatus === "demo"
-        ? "QR de prueba; no usar para pagar"
+        ? "QR informativo de Yape. No usar para pagar."
         : "QR único de pago para Yape y Plin",
     width: "220",
     height: "220",
@@ -192,7 +192,7 @@ export function createPaymentQr() {
       el("p", {
         className: "payment-qr-status",
         role: "status",
-        text: "QR de prueba · No realices transferencias",
+        text: "QR informativo. No realices transferencias ni adjuntes comprobantes reales.",
       }),
     );
   }

@@ -143,18 +143,22 @@ class AuthStore {
    * @param {{ nombreCompleto: string, email: string, telefono: string }} values
    */
   async updateProfile(values) {
+    const token = sessionState.get();
     const profile = await apiFetch('/api/auth/me', {
       method: 'PUT',
       body: values
     });
-    this._user = profile;
-    this._notify();
+    if (sessionState.get() === token) {
+      this._user = profile;
+      this._notify();
+    }
     return profile;
   }
 
   async _accept(response) {
     sessionState.set(response.accessToken, 'login');
     const profile = await apiFetch('/api/auth/me', { method: 'GET' });
+    if (sessionState.get() !== response.accessToken) throw new Error('La sesión cambió. Intenta nuevamente.');
     this._user = profile;
     this._notify();
     return profile;
@@ -165,26 +169,25 @@ class AuthStore {
    * @returns {Promise<boolean>}
    */
   async ensureSession() {
-    if (!sessionState.get()) {
-      return false;
-    }
-    if (this._restoring) {
-      return this._restoring;
-    }
-    this._restoring = apiFetch('/api/auth/me', { method: 'GET' })
+    const token = sessionState.get();
+    if (!token) return false;
+    if (this._restoring?.token === token) return this._restoring.request;
+    const request = apiFetch('/api/auth/me', { method: 'GET' })
       .then(profile => {
+        if (sessionState.get() !== token) return false;
         this._user = profile;
         this._notify();
         return true;
       })
       .catch(() => {
-        this.logout();
+        if (sessionState.get() === token) this.logout();
         return false;
       })
       .finally(() => {
-        this._restoring = undefined;
+        if (this._restoring?.request === request) this._restoring = undefined;
       });
-    return this._restoring;
+    this._restoring = { token, request };
+    return request;
   }
 
   logout() {

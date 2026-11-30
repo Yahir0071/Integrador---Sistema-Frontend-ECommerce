@@ -183,10 +183,6 @@ export function mountComplaintsPage(container) {
         onInput: e => {
           values[name] = e.target.value;
           updateField(name);
-        },
-        onBlur: () => {
-          touched[name] = true;
-          updateField(name);
         }
       });
       const errEl = el('small', { id: errId, className: 'field-error', hidden: true });
@@ -221,10 +217,6 @@ export function mountComplaintsPage(container) {
       'aria-describedby': 'claim-detail-error',
       onInput: e => {
         values.detalle = e.target.value;
-        updateField('detalle');
-      },
-      onBlur: () => {
-        touched.detalle = true;
         updateField('detalle');
       }
     });

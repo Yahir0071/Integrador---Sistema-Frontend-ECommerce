@@ -275,6 +275,7 @@ export class HeaderComponent {
     clearElement(this.menuBtn);
 
     this.menuBtn.appendChild(this.menuOpen ? ICONS.close(22) : ICONS.menu(22));
+    this.renderOrderNotices();
   }
 
   toggleMenu() {
@@ -311,6 +312,25 @@ export class HeaderComponent {
     navigateTo("/");
   }
 
+  renderOrderNotices(unread = this.unreadOrders) {
+    this.unreadOrders = Boolean(unread);
+    const targets = [this.menuBtn, this.desktopAccount?.querySelector('.account-menu > summary'),
+      ...[this.mobileAccount, this.desktopAccount].flatMap(account => [...(account?.querySelectorAll('a[href="/pedidos"]') || [])])];
+    for (const target of targets) {
+      if (!target) continue;
+      target.querySelector('.order-unread-dot')?.remove();
+      target.querySelector('.order-unread-label')?.remove();
+      if (this.unreadOrders) target.append(
+        el('span', { className: 'order-unread-dot', 'aria-hidden': 'true' }),
+        el('span', { className: 'order-unread-label visually-hidden', text: 'Hay notificaciones sin leer' })
+      );
+    }
+    if (this.menuBtn) {
+      this.menuBtn.setAttribute('aria-label', (this.menuOpen ? 'Cerrar menú' : 'Abrir menú') +
+        (this.unreadOrders ? '. Hay notificaciones sin leer' : ''));
+    }
+  }
+
   renderAccount() {
     if (!this.mobileAccount || !this.desktopAccount) return;
 
@@ -343,30 +363,17 @@ export class HeaderComponent {
       );
 
       this.desktopAccount.append(
-        el(
-          "a",
-          {
-            href: "/perfil",
-            dataset: { nav: "true" },
-            className: "account-user-link",
-            onClick: () => this.setMenu(false),
-          },
-          ICONS.user(16),
-          el("span", { className: "account-name", text: userName }),
-        ),
-        el("a", {
-          href: "/pedidos",
-          dataset: { nav: "true" },
-          className: "account-user-link",
-          text: "Pedidos",
-          onClick: () => this.setMenu(false),
-        }),
-        el("button", {
-          type: "button",
-          className: "account-logout-btn",
-          text: "Salir",
-          onClick: () => this.handleLogout(),
-        }),
+        el('details', { className: 'account-menu' },
+          el('summary', { className: 'account-user-link' }, ICONS.user(16),
+            el('span', { className: 'account-name', text: userName })
+          ),
+          el('div', { className: 'account-menu-items' },
+            ...[['/perfil', 'Mi perfil'], ['/pedidos', 'Mis pedidos']].map(([href, text]) =>
+              el('a', { href, text, dataset: { nav: 'true' }, onClick: e => { e.currentTarget.closest('details').open = false; } })
+            ),
+            el('button', { type: 'button', className: 'account-logout-btn', text: 'Cerrar sesión', onClick: () => this.handleLogout() })
+          )
+        )
       );
     } else {
       this.mobileAccount.append(
@@ -397,6 +404,7 @@ export class HeaderComponent {
         ),
       );
     }
+    this.renderOrderNotices();
   }
 
   renderCart() {

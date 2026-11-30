@@ -83,8 +83,8 @@ node server.mjs
 
 1. **Navegación del Catálogo:** El cliente visualiza 51 productos con fotografías oficiales, marcas, categorías y precios unitarios.
 2. **Construcción del Carrito:** Selección de cantidades con verificación de existencias y almacenamiento persistente en el navegador.
-3. **Checkout y Reserva Temporal:** Al proceder al pago, el sistema reserva las unidades solicitadas durante **10 minutos**, bloqueando su venta simultánea en la tienda física.
-4. **Carga del Comprobante de Pago:** El cliente realiza la transferencia mediante Yape al número oficial configurado y adjunta la captura del comprobante digital (PNG/JPEG) junto con el número de operación.
+3. **Checkout de prueba:** Adjunta una imagen PNG/JPEG (máximo 3 MB) y elige **Enviar comprobante y pedido**. No realices transferencias. El servidor verifica precio y stock, reserva las unidades y guarda el pedido pendiente de revisión junto al comprobante. No hay reserva previa ni campo de número de operación para pedidos de prueba nuevos.
+4. **Pedidos existentes:** Los que todavía esperan comprobante siguen usando su formulario original, incluido el número de operación. En **Mis pedidos → Notificaciones** puedes consultar las aprobaciones o los rechazos con fecha y hora.
 5. **Generación de Código QR y Código de Recojo:** Una vez registrado el pedido, la plataforma genera un identificador único (`NV-...`) y un código QR descargable para que el cliente lo presente en el establecimiento físico al retirar sus productos.
 
 ---

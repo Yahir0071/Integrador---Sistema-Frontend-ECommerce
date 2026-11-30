@@ -142,3 +142,59 @@
 
   .auth-page .auth-intro { padding: 16px; }
 }
+
+.cart-page .cart-line-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+:is(.order-payment-page, .checkout-review) .receipt-form input[type="file"]::file-selector-button {
+  background: var(--green);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-inline-end: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detail-page .extra-info:has(> :only-child) { grid-template-columns: 1fr; }
+
+.order-page .order-view-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.order-page .order-view-switch button {
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  color: var(--green);
+  background: white;
+  font-weight: 700;
+  padding: 8px 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.order-page .order-view-switch [aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.checkout-review .checkout-test-reference {
+  padding: 14px;
+  background: var(--shop-paper);
+  border: 1px solid var(--shop-line);
+  border-radius: 12px;
+  margin-block: 10px 20px;
+}
+
+.checkout-review #checkout-receipt[aria-invalid="true"] {
+  border: 2px solid #b42318;
+  background: #fff4f2;
+}
+
+.checkout-review #checkout-receipt-error { color: #b42318; font-weight: 700; margin: 0; }
+.order-view-switch [aria-pressed="true"] .order-unread-dot { box-shadow: 0 0 0 1px white; }
