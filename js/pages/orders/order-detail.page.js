@@ -7,7 +7,7 @@ import { catalogStore } from "../../core/catalog.store.js";
 import { createStoreMapLink } from "../../shared/store-info.js";
 import {
   PAYMENT_INFO,
-  createAcademicPaymentBanner,
+  createPaymentTestNotice,
   createPaymentMethods,
   createPaymentQr,
   createPurchaseSummary,
@@ -224,8 +224,7 @@ export function mountOrderDetailPage(container, { params }) {
 
     const p = order;
 
-    // Aviso permanente de entorno académico universitario (UTP) en la sección de pago/pedido
-    page.appendChild(createAcademicPaymentBanner());
+    page.appendChild(createPaymentTestNotice());
 
     const leftPanel = el("section", { className: "panel payment-panel" });
 
@@ -237,9 +236,11 @@ export function mountOrderDetailPage(container, { params }) {
           "div",
           { className: "payment-panel-heading" },
           el("span", { className: "status-pill", text: "Pedido confirmado" }),
-          el("h2", { text: "Paga con Yape o Plin" }),
+          el("h2", { text: PAYMENT_INFO.qrStatus === "official" ? "Paga con Yape o Plin" : "Comprobante de prueba" }),
           el("p", {
-            text: "Un único QR para pagar desde tu aplicación preferida.",
+            text: PAYMENT_INFO.qrStatus === "official"
+              ? "Un único QR para pagar desde tu aplicación preferida."
+              : "No realices transferencias. Adjunta solo una imagen de prueba.",
           }),
         ),
         el(

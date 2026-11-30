@@ -67,7 +67,7 @@ export function createProductCard(product, catalogAsset = false) {
         ? 'Máximo alcanzado'
         : inCart > 0
           ? `Agregar más (${inCart})`
-          : 'Añadir al carrito';
+          : 'Agregar al carrito';
 
   const addButton = el(
     'button',

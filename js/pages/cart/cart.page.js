@@ -1,3 +1,4 @@
+import { ICONS } from '../../shared/icons.js';
 import { el, clearElement } from '../../shared/dom.js';
 import { formatMoney } from '../../shared/format.js';
 import { cartStore } from '../../core/cart.store.js';
@@ -27,7 +28,7 @@ export function mountCartPage(container) {
         { className: 'page-heading' },
         el('a', { className: 'eyebrow', href: '/', dataset: { nav: 'true' }, text: 'INICIO / CARRITO' }),
         el('h1', { text: 'Tu carrito' }),
-        el('p', { text: 'Revisa tus productos antes de continuar al pago.' })
+        el('p', { text: 'Revisa tus productos y el total.' })
       )
     );
 
@@ -59,10 +60,9 @@ export function mountCartPage(container) {
         el(
           'section',
           { className: 'state empty-cart' },
-          el('span', { className: 'empty-symbol', 'aria-hidden': 'true', text: '▧' }),
-          el('h2', { text: 'Tu carrito está esperando' }),
-          el('p', { text: 'Agrega tus productos favoritos y prepara tu próxima compra.' }),
-          el('a', { className: 'button', href: '/productos', dataset: { nav: 'true' }, text: 'Explorar productos' })
+          el('span', { className: 'empty-symbol', 'aria-hidden': 'true' }, ICONS.cart(32)),
+          el('h2', { text: 'Tu carrito está vacío' }),
+          el('a', { className: 'button', href: '/productos', dataset: { nav: 'true' }, text: 'Ver productos' })
         )
       );
       return;
@@ -130,12 +130,6 @@ export function mountCartPage(container) {
       el(
         'div',
         { className: 'summary-row' },
-        el('span', { text: `Productos (${cartStore.count})` }),
-        el('span', { text: formatMoney(cartStore.total) })
-      ),
-      el(
-        'div',
-        { className: 'summary-row' },
         el('span', { text: 'Modalidad' }),
         el('span', { text: 'Recojo en tienda' })
       ),
@@ -143,7 +137,7 @@ export function mountCartPage(container) {
       el(
         'div',
         { className: 'summary-row total' },
-        el('strong', { text: 'Total de productos' }),
+        el('strong', { text: 'Total' }),
         el('strong', { text: formatMoney(cartStore.total) })
       ),
       el('p', { text: 'Podrás revisar tus datos antes de continuar. Tu carrito aún no reserva productos.' }),
@@ -151,7 +145,7 @@ export function mountCartPage(container) {
         className: 'button button-orange',
         href: '/checkout',
         dataset: { nav: 'true' },
-        text: 'Continuar al pago'
+        text: 'Revisar pedido'
       }),
       el('small', { text: 'Inicia sesión o regístrate en el siguiente paso. Tu carrito se conservará.' })
     );

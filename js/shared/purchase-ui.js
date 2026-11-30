@@ -4,24 +4,24 @@ import { createProductArt } from "./product-art.js";
 
 /** Datos de presentación; el modo contable del pedido sigue definido por el backend. */
 export const PAYMENT_INFO = Object.freeze({
-  titular: "Comercial Nova · Demostración Académica UTP",
+  titular: "Comercial Nova",
   // Estado explícito del QR de pago:
-  // 'demo' = muestra QR referencial en modo demostración universitaria UTP
+  // 'demo' = muestra un QR de prueba
   // 'pending' = muestra únicamente el recuadro reservado mientras se carga el QR oficial
   // 'official' = QR comercial definitivo activado por la bodega
   qrStatus: "demo",
   qrSrc: "/assets/qr/qr-pago.jpeg",
 });
 
-export function createAcademicPaymentBanner() {
+export function createPaymentTestNotice() {
   return el(
     "aside",
     { className: "demo-banner", role: "note" },
     el("strong", {
-      text: "Demostración académica universitaria (UTP)",
+      text: "Pago de prueba: sin cobro real",
     }),
     el("p", {
-      text: "Este módulo de pago corresponde a una simulación académica del Proyecto Integrador (UTP). No representa un cobro comercial real hasta su activación oficial por la bodega; puedes adjuntar una captura de prueba para validar el recorrido.",
+      text: "No transfieras dinero ni adjuntes comprobantes reales. Si quieres probar el flujo, usa una imagen de prueba.",
     }),
   );
 }
@@ -160,7 +160,7 @@ export function createPaymentQr() {
         text: "Espacio reservado para el QR oficial de Yape / Plin",
       }),
       el("p", {
-        text: "Entorno de demostración académica (UTP). La imagen definitiva del QR de Yape aún está pendiente de incorporación por la bodega; no realices pagos reales.",
+        text: "El QR oficial no está disponible. No realices transferencias.",
       }),
     );
 
@@ -177,7 +177,7 @@ export function createPaymentQr() {
     src: PAYMENT_INFO.qrSrc,
     alt:
       PAYMENT_INFO.qrStatus === "demo"
-        ? "QR de pago referencial para demostración académica en Yape y Plin"
+        ? "QR de prueba; no usar para pagar"
         : "QR único de pago para Yape y Plin",
     width: "220",
     height: "220",
@@ -192,7 +192,7 @@ export function createPaymentQr() {
       el("p", {
         className: "payment-qr-status",
         role: "status",
-        text: "QR referencial · Demostración UTP (pendiente de QR oficial de Yape)",
+        text: "QR de prueba · No realices transferencias",
       }),
     );
   }

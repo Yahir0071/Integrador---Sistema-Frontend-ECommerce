@@ -38,7 +38,7 @@ export class HeaderComponent {
     this.topbar = el("div", {
       id: "topbar",
       className: "topbar",
-      text: "Tu compra del día, ahora también en línea · Recojo en tienda",
+      text: "Pide en línea · Recoge en nuestra tienda en Ate",
     });
 
     const brand = el(
@@ -95,7 +95,7 @@ export class HeaderComponent {
     this.globalSearchInput = el("input", {
       id: "global-search-input",
       type: "search",
-      placeholder: "Buscar arroz, leche, aceite, marcas...",
+      placeholder: "Buscar productos",
       "aria-label": "Buscar en la tienda",
     });
 
@@ -122,10 +122,11 @@ export class HeaderComponent {
         id: "mobile-search-btn",
         className: "mobile-search-button",
         type: "button",
-        "aria-label": "Abrir buscador",
+        "aria-controls": "site-search",
         "aria-expanded": "false",
       },
       ICONS.search(20),
+      el("span", { text: "Buscar" }),
     );
 
     this.desktopAccount = el("div", {
@@ -157,7 +158,6 @@ export class HeaderComponent {
         className: "cart-link",
         href: "/carrito",
         dataset: { nav: "true" },
-        "aria-label": "Ver carrito de compras",
       },
       ICONS.cart(22),
       this.desktopCartText,
@@ -294,11 +294,6 @@ export class HeaderComponent {
     this.mobileSearchBtn.setAttribute(
       "aria-expanded",
       String(this.searchingOpen),
-    );
-
-    this.mobileSearchBtn.setAttribute(
-      "aria-label",
-      this.searchingOpen ? "Cerrar buscador" : "Abrir buscador",
     );
 
     if (this.searchingOpen) {

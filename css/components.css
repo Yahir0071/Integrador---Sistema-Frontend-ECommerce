@@ -533,8 +533,6 @@
   height: 10px;
   border-radius: 50%;
   border: 2px solid var(--muted);
-  margin-right: 6px;
-  vertical-align: middle;
   transition: all 0.15s ease;
 }
 
@@ -573,4 +571,15 @@
   background: var(--green);
   border-color: var(--green);
   color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .catalog-grid .product-name,
+  .featured-grid .product-name { font-size: 15px; }
+
+  .catalog-grid .add-button,
+  .featured-grid .add-button {
+    min-height: 44px;
+    font-size: 14px;
+  }
 }
